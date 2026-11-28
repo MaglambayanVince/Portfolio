@@ -1,20 +1,17 @@
 # Vince Maglambayan — Portfolio
 
-A responsive personal portfolio built with React and Vite.
+A responsive React + Vite portfolio presenting software development, embedded systems, IoT, robotics, selected projects, experience, and achievements.
 
 ## Run locally
 
-1. Install Node.js (LTS).
-2. Extract this project folder.
-3. Open a terminal in the project folder.
-4. Run:
+Requirements: Node.js and npm.
 
 ```bash
 npm install
 npm run dev
 ```
 
-5. Open the local URL printed by Vite (usually `http://localhost:5173`).
+Vite will print a local development URL in the terminal.
 
 ## Production build
 
@@ -23,30 +20,32 @@ npm run build
 npm run preview
 ```
 
-The production site is generated in `dist/`.
+The production files are generated in `dist/`.
 
-## Free deployment
+## Deploy
 
-### Vercel
-1. Push this project to a GitHub repository.
-2. Sign in to Vercel using GitHub.
-3. Import the repository.
-4. Keep the build command as `npm run build` and output directory as `dist`.
-5. Deploy.
+This project is configured for Vercel with the following settings:
 
-### GitHub Pages
-Vite can also be deployed to GitHub Pages. Configure the correct `base` in `vite.config.js` if the site is hosted under a repository subpath, then use a GitHub Pages deployment workflow.
+- Framework preset: **Vite**
+- Build command: `npm run build`
+- Output directory: `dist`
+- Install command: `npm install`
 
-## Personalization checklist
+Connect the GitHub repository to Vercel to enable automatic deployments on pushes to the production branch.
 
-- Confirm the project descriptions and your exact role in each project.
-- Add project photos, demo videos, and GitHub repository links where available.
-- Add a PDF resume and link it from the hero or navigation.
-- Verify your LinkedIn and GitHub URLs.
-- Consider adding a dedicated project page for MobiCane and AquaGuard.
+## Project structure
 
-## Current dependencies
+```text
+vince-portfolio/
+├── index.html
+├── package.json
+├── src/
+│   ├── App.jsx
+│   ├── index.css
+│   └── main.jsx
+└── README.md
+```
 
-- React
-- React DOM
-- Vite
+## Design notes
+
+The interface uses a dark, futuristic engineering visual direction with responsive layouts, CSS-built technical illustrations, subtle reveal animations, project-detail dialogs, and reduced-motion support. Project facts and credentials are maintained in the React source so they can be updated as the portfolio evolves.
