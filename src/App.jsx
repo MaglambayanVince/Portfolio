@@ -1,78 +1,6 @@
-import React, { useEffect, useState } from "react";
-
-const EMAIL = "maglambayanvince30@gmail.com";
-
-const projects = [
-  {
-    number: "01",
-    name: "MobiCane",
-    type: "ASSISTIVE TECHNOLOGY / EMBEDDED SYSTEMS",
-    description:
-      "A smart assistive cane concept that brings together obstacle awareness, location support, and connected hardware to help users navigate their surroundings.",
-    tags: ["ESP32", "C++", "Ultrasonic", "BLE", "IoT"],
-    accent: "blue",
-    mark: "MC",
-    status: "COMPETITION PROJECT",
-    details:
-      "Developed collaboratively through programming, hardware assembly, sensor integration, and presentation. The system combines an ESP32-based cane with ultrasonic sensing, camera-based detection, compass and GSM modules, audio feedback, an OLED display, and BLE beacons for location estimation.",
-    visual: "cane",
-  },
-  {
-    number: "02",
-    name: "AquaGuard",
-    type: "IOT / FLOOD MONITORING",
-    description:
-      "An early flood detection prototype that monitors water levels and estimates how quickly conditions may reach a critical threshold.",
-    tags: ["ESP32-S3", "C++", "JavaScript", "Ultrasonic", "Web UI"],
-    accent: "cyan",
-    mark: "AG",
-    status: "FUNCTIONAL PROTOTYPE",
-    details:
-      "Uses two ultrasonic sensors for water-level measurement, three float sensors for threshold triggers, an OLED readout, and an audible alert. A local web dashboard displays readings, calculates the rate of rise, and estimates time to a critical level.",
-    visual: "flood",
-  },
-  {
-    number: "03",
-    name: "Embedded & IoT Builds",
-    type: "PROTOTYPING / HARDWARE + SOFTWARE",
-    description:
-      "A growing collection of microcontroller experiments, sensor integrations, and connected-device interfaces.",
-    tags: ["ESP32", "Arduino IDE", "Sensors", "BLE", "Web Development"],
-    accent: "violet",
-    mark: "</>",
-    status: "ONGOING EXPERIMENTS",
-    details:
-      "Hands-on practice with microcontroller programming, circuit assembly, sensor readings, local network interfaces, and debugging hardware-software interactions.",
-    visual: "board",
-  },
-];
-
-const skills = [
-  {
-    number: "01",
-    group: "Programming",
-    note: "Logic, interfaces & application development",
-    items: ["Python", "C++", "JavaScript", "HTML / CSS"],
-  },
-  {
-    number: "02",
-    group: "Embedded & IoT",
-    note: "Microcontrollers & connected devices",
-    items: ["ESP32 / ESP32-S3", "Arduino IDE", "Sensor Integration", "BLE", "Embedded Systems"],
-  },
-  {
-    number: "03",
-    group: "Engineering",
-    note: "From circuit concepts to physical builds",
-    items: ["Robotics", "Circuit Design", "Hardware Assembly", "Prototyping"],
-  },
-  {
-    number: "04",
-    group: "Tools & Platforms",
-    note: "Development, testing & technical tools",
-    items: ["Git / GitHub", "MATLAB", "VS Code", "Web Development"],
-  },
-];
+import React, { useEffect, useRef, useState } from "react";
+import { useContent } from "./store.jsx";
+import Editor from "./Editor.jsx";
 
 const navItems = ["About", "Projects", "Skills", "Experience", "Contact"];
 
@@ -119,7 +47,83 @@ function ProjectGraphic({ project }) {
   );
 }
 
+function ProjectMedia({ project }) {
+  const imgs = project.images || [];
+  const [i, setI] = useState(0);
+  useEffect(() => {
+    if (imgs.length < 2 || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return undefined;
+    const t = window.setInterval(() => setI((n) => (n + 1) % imgs.length), 3800);
+    return () => window.clearInterval(t);
+  }, [imgs.length]);
+  if (!imgs.length) return <ProjectGraphic project={project} />;
+  return (
+    <div className="pm">
+      {imgs.map((src, k) => <img key={k} src={src} alt={k === i ? `${project.name} preview ${k + 1} of ${imgs.length}` : ""} className={k === i % imgs.length ? "on" : ""} loading="lazy" />)}
+      <span className="pm-badge">{imgs.length} {imgs.length > 1 ? "images" : "image"} · View</span>
+      {imgs.length > 1 && <span className="pm-dots" aria-hidden="true">{imgs.map((_, k) => <i key={k} className={k === i % imgs.length ? "on" : ""} />)}</span>}
+    </div>
+  );
+}
+
+function ModalGallery({ images, name }) {
+  const [i, setI] = useState(0);
+  const n = images.length;
+  useEffect(() => {
+    const onKey = (e) => {
+      if (e.key === "ArrowRight") setI((x) => (x + 1) % n);
+      if (e.key === "ArrowLeft") setI((x) => (x - 1 + n) % n);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [n]);
+  return (
+    <div className="mg">
+      <div className="mg-stage">
+        {images.map((src, k) => <img key={k} src={src} alt={k === i ? `${name} image ${k + 1} of ${n}` : ""} className={k === i ? "on" : ""} />)}
+        {n > 1 && <><button className="mg-nav mg-prev" onClick={() => setI((x) => (x - 1 + n) % n)} aria-label="Previous image">‹</button><button className="mg-nav mg-next" onClick={() => setI((x) => (x + 1) % n)} aria-label="Next image">›</button></>}
+      </div>
+      {n > 1 && <div className="mg-thumbs">{images.map((src, k) => <button key={k} className={k === i ? "on" : ""} onClick={() => setI(k)} aria-label={`Show image ${k + 1}`}><img src={src} alt="" /></button>)}</div>}
+    </div>
+  );
+}
+
+function ScrollProgress() {
+  const ref = useRef(null);
+  useEffect(() => {
+    let raf = 0;
+    const tick = () => {
+      raf = 0;
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      if (ref.current) ref.current.style.transform = `scaleX(${max > 0 ? Math.min(1, window.scrollY / max) : 0})`;
+    };
+    const onScroll = () => { if (!raf) raf = requestAnimationFrame(tick); };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    tick();
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+  return <div className="scroll-progress" ref={ref} aria-hidden="true" />;
+}
+
+function spot(e) {
+  const el = e.currentTarget;
+  const r = el.getBoundingClientRect();
+  const x = (e.clientX - r.left) / r.width;
+  const y = (e.clientY - r.top) / r.height;
+  el.style.setProperty("--mx", `${(x * 100).toFixed(1)}%`);
+  el.style.setProperty("--my", `${(y * 100).toFixed(1)}%`);
+  el.style.setProperty("--rx", `${((0.5 - y) * 5).toFixed(2)}deg`);
+  el.style.setProperty("--ry", `${((x - 0.5) * 6).toFixed(2)}deg`);
+}
+function unspot(e) {
+  e.currentTarget.style.setProperty("--rx", "0deg");
+  e.currentTarget.style.setProperty("--ry", "0deg");
+}
+
 function App() {
+  const { c } = useContent();
+  const { skills, timeline, certs, profile } = c;
+  const EMAIL = profile.email;
+  const projects = c.projects.map((p, i) => ({ ...p, number: String(i + 1).padStart(2, "0") }));
   const [menuOpen, setMenuOpen] = useState(false);
   const [activeProject, setActiveProject] = useState(null);
   const [copied, setCopied] = useState(false);
@@ -137,7 +141,7 @@ function App() {
   };
 
   useEffect(() => {
-    const targets = document.querySelectorAll("[data-reveal]");
+    const targets = document.querySelectorAll("[data-reveal]:not(.is-visible)");
     if (!("IntersectionObserver" in window)) {
       targets.forEach((target) => target.classList.add("is-visible"));
       return undefined;
@@ -157,7 +161,7 @@ function App() {
 
     targets.forEach((target) => observer.observe(target));
     return () => observer.disconnect();
-  }, []);
+  }, [c.projects.length, c.timeline.length, c.skills.length]);
 
   useEffect(() => {
     if (!activeProject) return undefined;
@@ -174,6 +178,7 @@ function App() {
 
   return (
     <>
+      <ScrollProgress />
       <div className="site-noise" aria-hidden="true" />
       <div className="ambient ambient-one" aria-hidden="true" />
       <div className="ambient ambient-two" aria-hidden="true" />
@@ -210,7 +215,7 @@ function App() {
             <div className="eyebrow"><span className="status-dot" /> AVAILABLE FOR OPPORTUNITIES <span className="eyebrow-rule" /></div>
             <p className="hero-pretitle">SOFTWARE <span>/</span> HARDWARE <span>/</span> CONNECTED SYSTEMS</p>
             <h1>Making ideas<br />work in the <span className="gradient-text">real world.</span></h1>
-            <p className="hero-lead">I'm Vince — a developer and engineering student interested in building practical technology where software meets the physical world.</p>
+            <p className="hero-lead">{profile.lead}</p>
             <div className="hero-actions">
               <a className="button button-primary" href="#projects">Explore selected work <ArrowUpRight /></a>
               <a className="button button-quiet" href="#contact">Start a conversation <span className="button-arrow">↘</span></a>
@@ -257,9 +262,9 @@ function App() {
           </div>
           <div className="about-grid">
             <div className="about-main" data-reveal>
-              <p className="large-copy">I enjoy working across the boundary between software and the physical world — writing code, connecting sensors, building prototypes, and figuring out how all the pieces work together.</p>
-              <p>I'm a third-year college student at National University – Clark, developing my skills in software development, embedded systems, IoT, and robotics. I value learning by building, collaborating with others, and solving problems with technology.</p>
-              <a className="text-link" href="https://github.com/MaglambayanVince" target="_blank" rel="noreferrer">Explore my GitHub <ArrowUpRight /></a>
+              <p className="large-copy">{profile.aboutLarge}</p>
+              <p>{profile.aboutBody}</p>
+              <a className="text-link" href={profile.github} target="_blank" rel="noreferrer">Explore my GitHub <ArrowUpRight /></a>
             </div>
             <div className="about-facts" data-reveal>
               <div className="fact"><span className="fact-label">EDUCATION / 2028</span><strong>National University – Clark</strong><small>Undergraduate · Expected graduation 2028</small></div>
@@ -270,7 +275,7 @@ function App() {
           <div className="proof-grid" data-reveal>
             <div className="proof-item"><strong>1<span>st</span></strong><span>ICPEP-Robothon<br />Regional · 2026</span></div>
             <div className="proof-item"><strong>3<span>rd</span></strong><span>ICPEP-Robothon<br />National Runner-up · 2026</span></div>
-            <div className="proof-item"><strong>03</strong><span>Featured builds<br />in this portfolio</span></div>
+            <div className="proof-item"><strong>{String(projects.length).padStart(2, "0")}</strong><span>Featured builds<br />in this portfolio</span></div>
             <div className="proof-caption">PROOF OF WORK<br />BUILT THROUGH PRACTICE</div>
           </div>
         </section>
@@ -282,10 +287,10 @@ function App() {
           </div>
           <div className="project-grid">
             {projects.map((project, index) => (
-              <article className={`project-card ${project.accent} ${index === 0 ? "project-featured" : ""}`} key={project.number} data-reveal>
-                <div className="project-visual">
+              <article className={`project-card ${project.accent} ${index === 0 ? "project-featured" : ""}`} key={project.id} data-reveal style={{ "--i": index }} onPointerMove={spot} onPointerLeave={unspot}>
+                <div className={`project-visual ${project.images?.length ? "has-media" : ""}`} onClick={() => setActiveProject(project)}>
                   <div className="visual-top"><span>FIELD NOTE / {project.number}</span><span className="visual-status"><i /> {project.status}</span></div>
-                  <ProjectGraphic project={project} />
+                  <ProjectMedia project={project} />
                   <div className="visual-bottom"><span>VM / ENGINEERING LOG</span><span>0{index + 1} — 03</span></div>
                 </div>
                 <div className="project-content">
@@ -308,9 +313,9 @@ function App() {
               <p className="heading-note">A growing toolkit across programming, electronics, and practical engineering. Skills developed through coursework, projects, and hands-on experimentation.</p>
             </div>
             <div className="skills-grid">
-              {skills.map((skill) => (
-                <div className="skill-group" key={skill.group} data-reveal>
-                  <div className="skill-topline"><span className="skill-number">{skill.number}</span><span className="skill-plus">＋</span></div>
+              {skills.map((skill, k) => (
+                <div className="skill-group" key={k} data-reveal>
+                  <div className="skill-topline"><span className="skill-number">{String(k + 1).padStart(2, "0")}</span><span className="skill-plus">＋</span></div>
                   <h3>{skill.group}</h3>
                   <p>{skill.note}</p>
                   <div className="skill-items">{skill.items.map((item) => <span key={item}>{item}</span>)}</div>
@@ -326,26 +331,16 @@ function App() {
             <h2>Progress made<br /><span className="gradient-text">by doing.</span></h2>
           </div>
           <div className="timeline">
-            <div className="timeline-item" data-reveal>
-              <div className="timeline-date">JUL 2026 — PRESENT</div>
-              <div className="timeline-body"><span className="timeline-dot" /><h3>Freelance Online Tutor</h3><span className="timeline-org">INDEPENDENT</span><p>Teach college-level Mathematics, Physics, and Abstract Algebra. Develop supporting learning materials and guide students through challenging concepts.</p></div>
-            </div>
-            <div className="timeline-item" data-reveal>
-              <div className="timeline-date">2026 / REGIONAL</div>
-              <div className="timeline-body"><span className="timeline-dot" /><h3>ICPEP-Robothon — Regional 1st Place</h3><span className="timeline-org">MOBICANE / REGIONAL COMPETITION</span><p>Recognized for a collaborative smart assistive cane project combining embedded programming, hardware, and sensor integration.</p></div>
-            </div>
-            <div className="timeline-item" data-reveal>
-              <div className="timeline-date">2026 / NATIONAL</div>
-              <div className="timeline-body"><span className="timeline-dot" /><h3>ICPEP-Robothon — National 3rd Runner-up</h3><span className="timeline-org">MOBICANE / NATIONAL COMPETITION</span><p>Advanced to the national level and earned 3rd runner-up recognition.</p></div>
-            </div>
-            <div className="timeline-item" data-reveal>
-              <div className="timeline-date">2026 / INNOVATION</div>
-              <div className="timeline-body"><span className="timeline-dot" /><h3>Bach Khoa Innovation — Grand Finals Qualifier</h3><span className="timeline-org">MOBICANE / INNOVATION COMPETITION</span><p>Qualified for the Grand Finals with the MobiCane project.</p></div>
-            </div>
+            {timeline.map((t, k) => (
+              <div className="timeline-item" data-reveal key={k}>
+                <div className="timeline-date">{t.date}</div>
+                <div className="timeline-body"><span className="timeline-dot" /><h3>{t.title}</h3><span className="timeline-org">{t.org}</span><p>{t.text}</p></div>
+              </div>
+            ))}
           </div>
           <div className="cert-row" data-reveal>
             <div><span className="section-index">CERTIFICATIONS</span><h3>Continuous learning.</h3></div>
-            <div className="cert-pills"><span>MATLAB Onramp</span><span>MATLAB Vectors and Matrices</span></div>
+            <div className="cert-pills">{certs.map((x) => <span key={x}>{x}</span>)}</div>
           </div>
         </section>
 
@@ -355,14 +350,14 @@ function App() {
             <span className="section-index">05 / CONTACT</span>
             <p className="contact-kicker"><i /> HAVE A PROJECT OR OPPORTUNITY?</p>
             <h2>Let's make<br /><span className="gradient-text">something matter.</span></h2>
-            <p className="contact-copy">I'm open to connecting with people working in software, embedded systems, IoT, and robotics. If you have an opportunity or an idea to discuss, I'd be glad to hear from you.</p>
+            <p className="contact-copy">{profile.contactCopy}</p>
             <div className="contact-actions">
               <a className="button button-primary" href={`mailto:${EMAIL}`}>Email me <ArrowUpRight /></a>
               <button className="button button-quiet copy-button" onClick={copyEmail}>{copied ? "Email copied ✓" : "Copy email"} <span className="button-arrow">⌁</span></button>
             </div>
             <div className="social-links">
-              <a href="https://github.com/MaglambayanVince" target="_blank" rel="noreferrer">GitHub <ArrowUpRight /></a>
-              <a href="https://linkedin.com/in/vince-maglambayan" target="_blank" rel="noreferrer">LinkedIn <ArrowUpRight /></a>
+              <a href={profile.github} target="_blank" rel="noreferrer">GitHub <ArrowUpRight /></a>
+              <a href={profile.linkedin} target="_blank" rel="noreferrer">LinkedIn <ArrowUpRight /></a>
               <a href={`mailto:${EMAIL}`}>Email <ArrowUpRight /></a>
             </div>
             <div className="contact-coordinate">CURRENTLY BASED IN THE PHILIPPINES <span>·</span> OPEN TO CONNECTIONS</div>
@@ -376,6 +371,8 @@ function App() {
         <a href="#home" className="back-top">BACK TO TOP <span>↑</span></a>
       </footer>
 
+      <Editor />
+
       {activeProject && (
         <div className="modal-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setActiveProject(null); }}>
           <div className="project-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
@@ -384,8 +381,10 @@ function App() {
             <p className="modal-type">{activeProject.type}</p>
             <h2 id="modal-title">{activeProject.name}</h2>
             <p className="modal-description">{activeProject.details}</p>
+            {activeProject.images?.length > 0 && <ModalGallery images={activeProject.images} name={activeProject.name} />}
             <div className="tag-list">{activeProject.tags.map((tag) => <span key={tag}>{tag}</span>)}</div>
             <div className="modal-status"><i /> {activeProject.status}</div>
+            {activeProject.url && <a className="text-link modal-link" href={activeProject.url} target="_blank" rel="noreferrer">Visit project <ArrowUpRight /></a>}
             <button className="button button-primary modal-done" onClick={() => setActiveProject(null)}>Close details <span>×</span></button>
           </div>
         </div>

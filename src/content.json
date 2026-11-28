@@ -1,0 +1,154 @@
+{
+ "theme": {
+  "preset": "aqua",
+  "bg": "#070b12",
+  "accent": "#65e4d7",
+  "accent2": "#79baff",
+  "accent3": "#9af0d6",
+  "text": "#eaf1f7"
+ },
+ "profile": {
+  "email": "maglambayanvince30@gmail.com",
+  "github": "https://github.com/MaglambayanVince",
+  "linkedin": "https://linkedin.com/in/vince-maglambayan",
+  "lead": "I'm Vince — a developer and engineering student interested in building practical technology where software meets the physical world.",
+  "aboutLarge": "I enjoy working across the boundary between software and the physical world — writing code, connecting sensors, building prototypes, and figuring out how all the pieces work together.",
+  "aboutBody": "I'm a third-year college student at National University – Clark, developing my skills in software development, embedded systems, IoT, and robotics. I value learning by building, collaborating with others, and solving problems with technology.",
+  "contactCopy": "I'm open to connecting with people working in software, embedded systems, IoT, and robotics. If you have an opportunity or an idea to discuss, I'd be glad to hear from you."
+ },
+ "projects": [
+  {
+   "id": "p01",
+   "name": "MobiCane",
+   "type": "ASSISTIVE TECHNOLOGY / EMBEDDED SYSTEMS",
+   "description": "A smart assistive cane concept that brings together obstacle awareness, location support, and connected hardware to help users navigate their surroundings.",
+   "tags": [
+    "ESP32",
+    "C++",
+    "Ultrasonic",
+    "BLE",
+    "IoT"
+   ],
+   "accent": "blue",
+   "mark": "MC",
+   "status": "COMPETITION PROJECT",
+   "details": "Developed collaboratively through programming, hardware assembly, sensor integration, and presentation. The system combines an ESP32-based cane with ultrasonic sensing, camera-based detection, compass and GSM modules, audio feedback, an OLED display, and BLE beacons for location estimation.",
+   "visual": "cane",
+   "images": [],
+   "url": ""
+  },
+  {
+   "id": "p02",
+   "name": "AquaGuard",
+   "type": "IOT / FLOOD MONITORING",
+   "description": "An early flood detection prototype that monitors water levels and estimates how quickly conditions may reach a critical threshold.",
+   "tags": [
+    "ESP32-S3",
+    "C++",
+    "JavaScript",
+    "Ultrasonic",
+    "Web UI"
+   ],
+   "accent": "cyan",
+   "mark": "AG",
+   "status": "FUNCTIONAL PROTOTYPE",
+   "details": "Uses two ultrasonic sensors for water-level measurement, three float sensors for threshold triggers, an OLED readout, and an audible alert. A local web dashboard displays readings, calculates the rate of rise, and estimates time to a critical level.",
+   "visual": "flood",
+   "images": [],
+   "url": ""
+  },
+  {
+   "id": "p03",
+   "name": "Embedded & IoT Builds",
+   "type": "PROTOTYPING / HARDWARE + SOFTWARE",
+   "description": "A growing collection of microcontroller experiments, sensor integrations, and connected-device interfaces.",
+   "tags": [
+    "ESP32",
+    "Arduino IDE",
+    "Sensors",
+    "BLE",
+    "Web Development"
+   ],
+   "accent": "violet",
+   "mark": "</>",
+   "status": "ONGOING EXPERIMENTS",
+   "details": "Hands-on practice with microcontroller programming, circuit assembly, sensor readings, local network interfaces, and debugging hardware-software interactions.",
+   "visual": "board",
+   "images": [],
+   "url": ""
+  }
+ ],
+ "skills": [
+  {
+   "group": "Programming",
+   "note": "Logic, interfaces & application development",
+   "items": [
+    "Python",
+    "C++",
+    "JavaScript",
+    "HTML / CSS"
+   ]
+  },
+  {
+   "group": "Embedded & IoT",
+   "note": "Microcontrollers & connected devices",
+   "items": [
+    "ESP32 / ESP32-S3",
+    "Arduino IDE",
+    "Sensor Integration",
+    "BLE",
+    "Embedded Systems"
+   ]
+  },
+  {
+   "group": "Engineering",
+   "note": "From circuit concepts to physical builds",
+   "items": [
+    "Robotics",
+    "Circuit Design",
+    "Hardware Assembly",
+    "Prototyping"
+   ]
+  },
+  {
+   "group": "Tools & Platforms",
+   "note": "Development, testing & technical tools",
+   "items": [
+    "Git / GitHub",
+    "MATLAB",
+    "VS Code",
+    "Web Development"
+   ]
+  }
+ ],
+ "timeline": [
+  {
+   "date": "JUL 2026 — PRESENT",
+   "title": "Freelance Online Tutor",
+   "org": "INDEPENDENT",
+   "text": "Teach college-level Mathematics, Physics, and Abstract Algebra. Develop supporting learning materials and guide students through challenging concepts."
+  },
+  {
+   "date": "2026 / REGIONAL",
+   "title": "ICPEP-Robothon — Regional 1st Place",
+   "org": "MOBICANE / REGIONAL COMPETITION",
+   "text": "Recognized for a collaborative smart assistive cane project combining embedded programming, hardware, and sensor integration."
+  },
+  {
+   "date": "2026 / NATIONAL",
+   "title": "ICPEP-Robothon — National 3rd Runner-up",
+   "org": "MOBICANE / NATIONAL COMPETITION",
+   "text": "Advanced to the national level and earned 3rd runner-up recognition."
+  },
+  {
+   "date": "2026 / INNOVATION",
+   "title": "Bach Khoa Innovation — Grand Finals Qualifier",
+   "org": "MOBICANE / INNOVATION COMPETITION",
+   "text": "Qualified for the Grand Finals with the MobiCane project."
+  }
+ ],
+ "certs": [
+  "MATLAB Onramp",
+  "MATLAB Vectors and Matrices"
+ ]
+}
