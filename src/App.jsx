@@ -138,7 +138,7 @@ function unspot(e) {
 
 function App() {
   const { c } = useContent();
-  const { skills, timeline, certs, profile, bg } = c;
+  const { skills, timeline, certs, profile, bg, ui } = c;
   const EMAIL = profile.email;
   const projects = c.projects.map((p, i) => ({ ...p, number: String(i + 1).padStart(2, "0") }));
   const [menuOpen, setMenuOpen] = useState(false);
@@ -178,7 +178,7 @@ function App() {
 
     targets.forEach((target) => observer.observe(target));
     return () => observer.disconnect();
-  }, [c.projects.length, c.timeline.length, c.skills.length]);
+  }, [c.projects.length, c.timeline.length, c.skills.length, c.ui.showHeroArt]);
 
   useEffect(() => {
     if (!activeProject) return undefined;
@@ -245,7 +245,8 @@ function App() {
             </div>
           </div>
 
-          <div className="hero-art" data-reveal aria-label="Abstract connected systems illustration">
+          {ui.showHeroArt && (
+            <div className="hero-art" data-reveal aria-label="Abstract connected systems illustration">
             <div className="art-grid" />
             <div className="art-radar radar-a" /><div className="art-radar radar-b" /><div className="art-radar radar-c" />
             <div className="art-crosshair crosshair-a" /><div className="art-crosshair crosshair-b" />
@@ -263,7 +264,7 @@ function App() {
             <div className="art-coordinate coordinate-a">15° 08' N<br />120° 35' E</div>
             <div className="art-coordinate coordinate-b">FIG. 01 — SYSTEMS THINKING</div>
           </div>
-
+          )}
           <a className="scroll-cue" href="#about"><span className="scroll-cue-line" /> SCROLL TO EXPLORE</a>
           <span className="hero-side-index">01 <i /> 05</span>
         </section>

@@ -127,3 +127,9 @@
 .ed-drawer input[type="range"] { width: 100%; accent-color: #65e4d7; }
 @media (max-width: 800px) { .sbg[data-side="right"], .sbg[data-side="left"] { width: 100%; } .sbg { opacity: calc(var(--o, .7) * .75); } }
 @media (prefers-reduced-motion: reduce) { .sbg, .sbg img.on { animation: none; } }
+
+.ed-check { display: flex; gap: 10px; align-items: flex-start; padding: 12px; border: 1px solid rgba(255, 255, 255, .18); border-radius: 10px; background: #151d28; cursor: pointer; }
+.ed-check input { width: 18px; height: 18px; margin-top: 2px; accent-color: #65e4d7; flex: none; }
+.ed-check em { display: block; color: #93a4b5; font-style: normal; font-size: 12px; margin-top: 2px; }
+.ed-drawer, .ed-drawer h2, .ed-drawer button, .ed-drawer label, .ed-drawer span { letter-spacing: normal; }
+.ed-drawer h2 { line-height: 1.25; }

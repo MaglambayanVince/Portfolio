@@ -38,6 +38,7 @@ function merge(saved) {
     ...defaults,
     ...saved,
     bg: mergeBg(defaults.bg, saved.bg, legacyHero(defaults.hero, saved.hero)),
+    ui: { showHeroArt: false, ...defaults.ui, ...saved.ui },
     hero: undefined,
     theme: { ...defaults.theme, ...saved.theme },
     profile: { ...defaults.profile, ...saved.profile },

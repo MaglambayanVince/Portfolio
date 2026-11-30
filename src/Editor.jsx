@@ -77,6 +77,7 @@ function BackgroundsTab() {
   const [msg, setMsg] = useState("");
   const fileRef = useRef(null);
   const h = c.bg[id];
+  const showArt = c.ui.showHeroArt;
   const name = BG_SECTIONS.find((s) => s[0] === id)[1];
   const set = (k, v) => update((d) => { d.bg[id][k] = v; });
   const add = async (files) => {
@@ -104,6 +105,12 @@ function BackgroundsTab() {
           </button>
         ))}
       </div>
+      {id === "hero" && (
+        <label className="ed-check">
+          <input type="checkbox" checked={showArt} onChange={(e) => update((d) => { d.ui.showHeroArt = e.target.checked; })} />
+          <span>Show the ESP32 chip card in the hero <em>off keeps the focus on your photos</em></span>
+        </label>
+      )}
       <div className="ed-images" onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); add(e.dataTransfer.files); }}>
         <span className="ed-label">{name} photos <em>{h.images.length ? "shown in this order" : "none yet"}</em></span>
         <div className="ed-thumbs">
