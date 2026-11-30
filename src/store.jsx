@@ -12,7 +12,7 @@ export const PRESETS = {
   mono: { label: "Mono", bg: "#0a0a0a", accent: "#f2f2f2", accent2: "#bdbdbd", accent3: "#ffffff", text: "#f5f5f5" },
 };
 
-const BG = { images: [], seconds: 6, opacity: 70, reach: 70, side: "right", focus: "center" };
+const BG = { images: [], seconds: 6, opacity: 70, shade: 35, reach: 70, side: "right", focus: "center" };
 export const BG_SECTIONS = [["hero", "Hero"], ["about", "About"], ["projects", "Projects"], ["skills", "Skills"], ["experience", "Experience"], ["contact", "Contact"]];
 const SIDE_DEFAULT = { projects: "full", contact: "full" };
 

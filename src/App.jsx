@@ -115,7 +115,7 @@ function SectionBg({ bg }) {
   }, [imgs.length, bg.seconds]);
   if (!imgs.length) return null;
   return (
-    <div className="sbg" aria-hidden="true" data-side={bg.side} style={{ "--o": bg.opacity / 100, "--reach": `${bg.reach}%`, "--pos": bg.focus }}>
+    <div className="sbg" aria-hidden="true" data-side={bg.side} style={{ "--o": bg.opacity / 100, "--shade": bg.shade / 100, "--reach": `${bg.reach}%`, "--pos": bg.focus }}>
       {imgs.map((src, k) => <img key={k} src={src} alt="" className={k === i % imgs.length ? "on" : ""} />)}
     </div>
   );

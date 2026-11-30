@@ -131,11 +131,12 @@ function BackgroundsTab() {
       </div>
       {h.side !== "full" && <label className="ed-field"><span>How much of the panel it covers <em>{h.reach}%</em></span><input type="range" min="30" max="100" value={h.reach} onChange={(e) => set("reach", +e.target.value)} /></label>}
       <label className="ed-field"><span>Strength <em>{h.opacity}%</em></span><input type="range" min="10" max="100" value={h.opacity} onChange={(e) => set("opacity", +e.target.value)} /></label>
+      <label className="ed-field"><span>Darken for readability <em>{h.shade}%</em></span><input type="range" min="0" max="80" value={h.shade} onChange={(e) => set("shade", +e.target.value)} /></label>
       {h.images.length > 1 && <label className="ed-field"><span>Time per slide <em>{h.seconds} seconds</em></span><input type="range" min="3" max="15" value={h.seconds} onChange={(e) => set("seconds", +e.target.value)} /></label>}
       <label className="ed-field"><span>Focus <em>which part of the photo stays in view</em></span>
         <select value={h.focus} onChange={(e) => set("focus", e.target.value)}>{["center", "top", "bottom", "left", "right"].map((f) => <option key={f} value={f}>{f[0].toUpperCase() + f.slice(1)}</option>)}</select>
       </label>
-      <button type="button" onClick={() => { update((d) => { Object.keys(d.bg).forEach((k) => { Object.assign(d.bg[k], { side: h.side, reach: h.reach, opacity: h.opacity, seconds: h.seconds, focus: h.focus }); }); }); setMsg("Placement and look copied to every section. Photos stay as they are."); }}>Use these settings for all sections</button>
+      <button type="button" onClick={() => { update((d) => { Object.keys(d.bg).forEach((k) => { Object.assign(d.bg[k], { side: h.side, reach: h.reach, opacity: h.opacity, shade: h.shade, seconds: h.seconds, focus: h.focus }); }); }); setMsg("Placement and look copied to every section. Photos stay as they are."); }}>Use these settings for all sections</button>
     </>
   );
 }
