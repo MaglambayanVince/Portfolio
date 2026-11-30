@@ -37,7 +37,7 @@ Connect the GitHub repository to Vercel to enable automatic deployments on pushe
 
 Open the site with `#edit` at the end of the address (for example `https://your-site.vercel.app/#edit`) or press `Ctrl/Cmd + Shift + E`. An **Edit site** button then stays available in that browser only, so visitors never see it.
 
-The editor lets you change the colorway (with a live contrast check), projects and their images, text, skills, and timeline. Edits are saved in your browser. To publish them for everyone:
+The editor lets you change the colorway (with a live contrast check), background photos or slideshows for every section (choose which side of the panel they appear on), projects and their images, text, skills, and timeline. Edits are saved in your browser. To publish them for everyone:
 
 1. Open **Backup** in the editor and download `content.json`.
 2. Replace `src/content.json` with the downloaded file.

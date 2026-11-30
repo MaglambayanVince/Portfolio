@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
-import { useContent, PRESETS, contrast, shrinkImage } from "./store.jsx";
+import { useContent, PRESETS, BG_SECTIONS, contrast, shrinkImage } from "./store.jsx";
 
-const TABS = ["Look", "Projects", "Text", "Skills", "Timeline", "Backup"];
+const TABS = ["Look", "Backgrounds", "Projects", "Text", "Skills", "Timeline", "Backup"];
 const csv = (s) => s.split(",").map((x) => x.trim()).filter(Boolean);
 const swap = (arr, i, d) => {
   const j = i + d;
@@ -64,6 +64,78 @@ function Look() {
         <p>Text on background <b>{ratio.toFixed(1)}:1</b> <span className={ratio >= 4.5 ? "ok" : "bad"}>{grade(ratio)}</span></p>
         <p>Accent on background <b>{accentRatio.toFixed(1)}:1</b> <span className={accentRatio >= 4.5 ? "ok" : "bad"}>{grade(accentRatio)}</span></p>
       </div>
+    </>
+  );
+}
+
+const SIDES = [["left", "Left"], ["right", "Right"], ["top", "Top"], ["bottom", "Bottom"], ["full", "Whole panel"]];
+
+function BackgroundsTab() {
+  const { c, update } = useContent();
+  const [id, setId] = useState("hero");
+  const [url, setUrl] = useState("");
+  const [msg, setMsg] = useState("");
+  const fileRef = useRef(null);
+  const h = c.bg[id];
+  const name = BG_SECTIONS.find((s) => s[0] === id)[1];
+  const set = (k, v) => update((d) => { d.bg[id][k] = v; });
+  const add = async (files) => {
+    const list = Array.from(files || []).filter((f) => f.type.startsWith("image/"));
+    if (!list.length) { setMsg("Choose image files (JPG, PNG, or WebP)."); return; }
+    try {
+      const urls = await Promise.all(list.map((f) => shrinkImage(f, 2000)));
+      update((d) => { d.bg[id].images.push(...urls); });
+      setMsg(`${urls.length} image${urls.length > 1 ? "s" : ""} added to ${name}.`);
+    } catch { setMsg("One of those images couldn’t be read. Try another file."); }
+  };
+  const addUrl = () => {
+    const v = url.trim();
+    if (!/^(https?:\/\/|\/)/.test(v)) { setMsg("Enter a full image URL or a path like /images/photo.jpg."); return; }
+    update((d) => { d.bg[id].images.push(v); });
+    setUrl(""); setMsg("");
+  };
+  return (
+    <>
+      <p className="ed-help">Every section can have its own background photos. Add one image, or several for a slideshow, then choose where on the panel they appear. They fade out toward the opposite edge so text stays readable.</p>
+      <div className="ed-chips" role="group" aria-label="Choose a section">
+        {BG_SECTIONS.map(([key, label]) => (
+          <button key={key} type="button" aria-pressed={id === key} className={id === key ? "on" : ""} onClick={() => { setId(key); setMsg(""); }}>
+            {label}{c.bg[key].images.length > 0 && <small>{c.bg[key].images.length}</small>}
+          </button>
+        ))}
+      </div>
+      <div className="ed-images" onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); add(e.dataTransfer.files); }}>
+        <span className="ed-label">{name} photos <em>{h.images.length ? "shown in this order" : "none yet"}</em></span>
+        <div className="ed-thumbs">
+          {h.images.map((src, k) => (
+            <figure key={k}>
+              <img src={src} alt={`${name} photo ${k + 1}`} />
+              <div>
+                <button type="button" onClick={() => update((d) => swap(d.bg[id].images, k, -1))} disabled={k === 0} aria-label="Move photo earlier">←</button>
+                <button type="button" onClick={() => update((d) => swap(d.bg[id].images, k, 1))} disabled={k === h.images.length - 1} aria-label="Move photo later">→</button>
+                <button type="button" className="ed-danger" onClick={() => update((d) => { d.bg[id].images.splice(k, 1); })} aria-label="Remove photo">×</button>
+              </div>
+            </figure>
+          ))}
+        </div>
+        <input ref={fileRef} type="file" accept="image/*" multiple hidden onChange={(e) => { add(e.target.files); e.target.value = ""; }} />
+        <button type="button" className="ed-primary" onClick={() => fileRef.current.click()}>Upload images</button>
+        <span className="ed-or">or drop files here, or paste a link</span>
+        <div className="ed-inline"><input value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://… or /images/photo.jpg" aria-label="Background image URL" /><button type="button" onClick={addUrl}>Add</button></div>
+        {msg && <p className="ed-msg" role="status">{msg}</p>}
+      </div>
+      <div className="ed-field"><span>Where on the panel</span>
+        <div className="ed-place" role="group" aria-label="Where the photos appear">
+          {SIDES.map(([key, label]) => <button key={key} type="button" aria-pressed={h.side === key} className={h.side === key ? "on" : ""} onClick={() => set("side", key)}><i data-side={key} />{label}</button>)}
+        </div>
+      </div>
+      {h.side !== "full" && <label className="ed-field"><span>How much of the panel it covers <em>{h.reach}%</em></span><input type="range" min="30" max="100" value={h.reach} onChange={(e) => set("reach", +e.target.value)} /></label>}
+      <label className="ed-field"><span>Strength <em>{h.opacity}%</em></span><input type="range" min="10" max="100" value={h.opacity} onChange={(e) => set("opacity", +e.target.value)} /></label>
+      {h.images.length > 1 && <label className="ed-field"><span>Time per slide <em>{h.seconds} seconds</em></span><input type="range" min="3" max="15" value={h.seconds} onChange={(e) => set("seconds", +e.target.value)} /></label>}
+      <label className="ed-field"><span>Focus <em>which part of the photo stays in view</em></span>
+        <select value={h.focus} onChange={(e) => set("focus", e.target.value)}>{["center", "top", "bottom", "left", "right"].map((f) => <option key={f} value={f}>{f[0].toUpperCase() + f.slice(1)}</option>)}</select>
+      </label>
+      <button type="button" onClick={() => { update((d) => { Object.keys(d.bg).forEach((k) => { Object.assign(d.bg[k], { side: h.side, reach: h.reach, opacity: h.opacity, seconds: h.seconds, focus: h.focus }); }); }); setMsg("Placement and look copied to every section. Photos stay as they are."); }}>Use these settings for all sections</button>
     </>
   );
 }
@@ -248,7 +320,7 @@ export default function Editor() {
   useEffect(() => { document.body.classList.toggle("editor-open", open); return () => document.body.classList.remove("editor-open"); }, [open]);
 
   if (!owner) return null;
-  const Panel = { Look, Projects, Text: TextTab, Skills, Timeline, Backup }[tab];
+  const Panel = { Look, Backgrounds: BackgroundsTab, Projects, Text: TextTab, Skills, Timeline, Backup }[tab];
   return (
     <>
       {!open && <button type="button" className="ed-launch" onClick={() => setOpen(true)}>Edit site</button>}

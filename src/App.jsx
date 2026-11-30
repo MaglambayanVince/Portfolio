@@ -104,6 +104,23 @@ function ScrollProgress() {
   return <div className="scroll-progress" ref={ref} aria-hidden="true" />;
 }
 
+function SectionBg({ bg }) {
+  const imgs = bg.images || [];
+  const [i, setI] = useState(0);
+  useEffect(() => {
+    setI(0);
+    if (imgs.length < 2 || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return undefined;
+    const t = window.setInterval(() => setI((n) => (n + 1) % imgs.length), Math.max(3, bg.seconds) * 1000);
+    return () => window.clearInterval(t);
+  }, [imgs.length, bg.seconds]);
+  if (!imgs.length) return null;
+  return (
+    <div className="sbg" aria-hidden="true" data-side={bg.side} style={{ "--o": bg.opacity / 100, "--reach": `${bg.reach}%`, "--pos": bg.focus }}>
+      {imgs.map((src, k) => <img key={k} src={src} alt="" className={k === i % imgs.length ? "on" : ""} />)}
+    </div>
+  );
+}
+
 function spot(e) {
   const el = e.currentTarget;
   const r = el.getBoundingClientRect();
@@ -121,7 +138,7 @@ function unspot(e) {
 
 function App() {
   const { c } = useContent();
-  const { skills, timeline, certs, profile } = c;
+  const { skills, timeline, certs, profile, bg } = c;
   const EMAIL = profile.email;
   const projects = c.projects.map((p, i) => ({ ...p, number: String(i + 1).padStart(2, "0") }));
   const [menuOpen, setMenuOpen] = useState(false);
@@ -210,6 +227,8 @@ function App() {
       </header>
 
       <main id="home">
+        <div className="hero-wrap">
+          <SectionBg bg={bg.hero} />
         <section className="hero section-wrap">
           <div className="hero-copy" data-reveal>
             <div className="eyebrow"><span className="status-dot" /> AVAILABLE FOR OPPORTUNITIES <span className="eyebrow-rule" /></div>
@@ -248,6 +267,7 @@ function App() {
           <a className="scroll-cue" href="#about"><span className="scroll-cue-line" /> SCROLL TO EXPLORE</a>
           <span className="hero-side-index">01 <i /> 05</span>
         </section>
+        </div>
 
         <section className="signal-strip" aria-label="Engineering mindset">
           <div className="signal-track section-wrap">
@@ -255,7 +275,9 @@ function App() {
           </div>
         </section>
 
-        <section className="section-wrap section-block about-section" id="about">
+        <div className="sbg-wrap">
+          <SectionBg bg={bg.about} />
+          <section className="section-wrap section-block about-section" id="about">
           <div className="section-heading" data-reveal>
             <span className="section-index">01 / ABOUT</span>
             <h2>Curiosity, translated<br />into <span className="gradient-text">working systems.</span></h2>
@@ -279,8 +301,11 @@ function App() {
             <div className="proof-caption">PROOF OF WORK<br />BUILT THROUGH PRACTICE</div>
           </div>
         </section>
+        </div>
 
-        <section className="section-wrap section-block projects-section" id="projects">
+        <div className="sbg-wrap">
+          <SectionBg bg={bg.projects} />
+          <section className="section-wrap section-block projects-section" id="projects">
           <div className="section-heading heading-row" data-reveal>
             <div><span className="section-index">02 / SELECTED WORK</span><h2>Technology with<br /><span className="gradient-text">a reason to exist.</span></h2></div>
             <p className="heading-note">A selection of engineering builds and experiments. Each one is a chance to learn, test ideas, and make something useful.</p>
@@ -305,8 +330,10 @@ function App() {
           </div>
           <p className="project-footnote"><span>↳</span> More projects and technical documentation will be added as they develop.</p>
         </section>
+        </div>
 
         <section className="skills-section" id="skills">
+          <SectionBg bg={bg.skills} />
           <div className="section-wrap section-block">
             <div className="section-heading heading-row" data-reveal>
               <div><span className="section-index">03 / TECHNICAL TOOLKIT</span><h2>Fluent in the<br /><span className="gradient-text">building blocks.</span></h2></div>
@@ -325,7 +352,9 @@ function App() {
           </div>
         </section>
 
-        <section className="section-wrap section-block experience-section" id="experience">
+        <div className="sbg-wrap">
+          <SectionBg bg={bg.experience} />
+          <section className="section-wrap section-block experience-section" id="experience">
           <div className="section-heading" data-reveal>
             <span className="section-index">04 / EXPERIENCE & RECOGNITION</span>
             <h2>Progress made<br /><span className="gradient-text">by doing.</span></h2>
@@ -343,8 +372,10 @@ function App() {
             <div className="cert-pills">{certs.map((x) => <span key={x}>{x}</span>)}</div>
           </div>
         </section>
+        </div>
 
         <section className="contact-section" id="contact">
+          <SectionBg bg={bg.contact} />
           <div className="contact-grid-mark" aria-hidden="true" />
           <div className="section-wrap contact-inner" data-reveal>
             <span className="section-index">05 / CONTACT</span>

@@ -12,10 +12,33 @@ export const PRESETS = {
   mono: { label: "Mono", bg: "#0a0a0a", accent: "#f2f2f2", accent2: "#bdbdbd", accent3: "#ffffff", text: "#f5f5f5" },
 };
 
+const BG = { images: [], seconds: 6, opacity: 70, reach: 70, side: "right", focus: "center" };
+export const BG_SECTIONS = [["hero", "Hero"], ["about", "About"], ["projects", "Projects"], ["skills", "Skills"], ["experience", "Experience"], ["contact", "Contact"]];
+const SIDE_DEFAULT = { projects: "full", contact: "full" };
+
+function legacyHero(def, saved) {
+  const h = { ...def, ...saved };
+  if (!(saved && saved.images) && !(def && def.images) && h.image) h.images = [h.image];
+  delete h.image;
+  return def || saved ? h : {};
+}
+
+function mergeBg(def, saved, legacy) {
+  const out = {};
+  BG_SECTIONS.forEach(([id]) => {
+    const b = { ...BG, side: SIDE_DEFAULT[id] || "right", ...(id === "hero" ? legacy : {}), ...(def && def[id]), ...(saved && saved[id]) };
+    b.images = Array.isArray(b.images) ? [...b.images] : [];
+    out[id] = b;
+  });
+  return out;
+}
+
 function merge(saved) {
   return {
     ...defaults,
     ...saved,
+    bg: mergeBg(defaults.bg, saved.bg, legacyHero(defaults.hero, saved.hero)),
+    hero: undefined,
     theme: { ...defaults.theme, ...saved.theme },
     profile: { ...defaults.profile, ...saved.profile },
   };
@@ -24,9 +47,9 @@ function merge(saved) {
 function load() {
   try {
     const raw = localStorage.getItem(KEY);
-    return raw ? merge(JSON.parse(raw)) : defaults;
+    return merge(raw ? JSON.parse(raw) : {});
   } catch {
-    return defaults;
+    return merge({});
   }
 }
 
@@ -112,7 +135,7 @@ export function ContentProvider({ children }) {
 
   const reset = useCallback(() => {
     try { localStorage.removeItem(KEY); } catch { /* ignore */ }
-    setC(defaults);
+    setC(merge({}));
     setError("");
   }, []);
 
